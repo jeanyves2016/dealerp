@@ -36,6 +36,7 @@ def create_or_get_dossier_from_sales_order(sales_order, method=None):
     )
 
     if existing_dossier:
+        frappe.db.set_value("Sales Order", sales_order.name, "numero_de_dossier", existing_dossier, update_modified=False)
         return frappe.get_doc("Dossier", existing_dossier)
 
     # 2. Identifier le devis source lorsqu'il est unique
@@ -54,13 +55,16 @@ def create_or_get_dossier_from_sales_order(sales_order, method=None):
 
             dossier.sales_order = sales_order.name
             dossier.save(ignore_permissions=True)
+            frappe.db.set_value("Sales Order", sales_order.name, "numero_de_dossier", dossier.name, update_modified=False)
 
             return dossier
 
     # 4. Aucun Dossier existant : création
-    return get_or_create_dossier(
+    dossier = get_or_create_dossier(
         customer=sales_order.customer,
         company=sales_order.company,
         quotation=quotation,
         sales_order=sales_order.name,
     )
+    frappe.db.set_value("Sales Order", sales_order.name, "numero_de_dossier", dossier.name, update_modified=False)
+    return dossier

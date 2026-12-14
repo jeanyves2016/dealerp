@@ -8,17 +8,47 @@
         style.id = STYLE_ID;
 
         style.textContent = `
+            /*
+             * Conteneur principal du dashboard.
+             * Le dashboard est inséré comme enfant dédié du Workspace
+             * et doit reprendre toute la largeur disponible.
+             */
+            .layout-main-section > .dealerp-gl-dashboard {
+                display: block !important;
+                width: 100% !important;
+                max-width: none !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+                padding: 8px 4px 32px !important;
+                margin: 0 !important;
+                position: relative !important;
+                clear: both !important;
+            }
+
             .dealerp-gl-dashboard {
+                display: block;
+                width: 100%;
+                max-width: none;
+                min-width: 0;
+                box-sizing: border-box;
                 padding: 8px 4px 32px;
             }
 
             .dealerp-gl-grid {
-                display: grid;
+                display: grid !important;
+                width: 100% !important;
+                max-width: none !important;
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 gap: 18px;
+                align-items: stretch;
+                box-sizing: border-box;
             }
 
             .dealerp-gl-card {
+                display: block !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
                 background: var(--card-bg, #fff);
                 border: 1px solid var(--border-color, #e5e7eb);
                 border-radius: 12px;
@@ -159,22 +189,114 @@
         return card;
     }
 
-    function render(habilitations) {
-        const workspace = document.querySelector(".layout-main-section");
+    function dealerp_is_logistique_route() {
+        /*
+         * MODE TEST :
+         * Une seule source de verite = URL reelle du navigateur.
+         *
+         * Cela evite qu'une ancienne route Frappe conservee en SPA
+         * provoque l'affichage du dashboard sur une autre page.
+         */
+        try {
+            const path = String(
+                window.location.pathname || ""
+            )
+                .replace(/\/+$/, "")
+                .toLowerCase();
 
-        if (!workspace) return;
+            return path === "/app/gestion-logistique-test";
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function dealerp_restore_workspace() {
+        /*
+         * Frappe peut conserver plusieurs pages Workspace
+         * temporairement dans le DOM.
+         *
+         * On ne nettoie donc plus uniquement le premier
+         * .layout-main-section.
+         *
+         * On supprime TOUS les dashboards DEALERP.
+         */
+        document
+            .querySelectorAll(".dealerp-gl-dashboard")
+            .forEach(function (dashboard) {
+                dashboard.remove();
+            });
 
         /*
-         * On ne détruit pas le Workspace Frappe.
-         * On remplace uniquement son contenu visuel.
+         * Restauration du contenu standard des Workspaces.
+         */
+        document
+            .querySelectorAll(".editor-js-container")
+            .forEach(function (editor) {
+                editor.style.display = "";
+            });
+
+        document
+            .querySelectorAll(".workspace-footer")
+            .forEach(function (footer) {
+                footer.style.display = "";
+            });
+    }
+
+    function render(habilitations) {
+        if (!dealerp_is_logistique_route()) {
+            return;
+        }
+
+        const workspace = document.querySelector(".layout-main-section");
+
+        if (!workspace) {
+            return;
+        }
+
+        /*
+         * IMPORTANT :
+         * On ne vide plus jamais layout-main-section.
+         *
+         * Frappe garde ainsi son Workspace intact.
+         */
+        const editor = workspace.querySelector(".editor-js-container");
+        const footer = workspace.querySelector(".workspace-footer");
+
+        /*
+         * Masquage uniquement du contenu standard du Workspace
+         * lorsque nous sommes sur Gestion Logistique.
+         */
+        if (editor) {
+            editor.style.display = "none";
+        }
+
+        if (footer) {
+            footer.style.display = "none";
+        }
+
+        /*
+         * Notre dashboard est un conteneur frère du Workspace
+         * Frappe et non un remplacement destructif.
          */
         let container = workspace.querySelector(".dealerp-gl-dashboard");
 
         if (!container) {
-            workspace.innerHTML = "";
             container = document.createElement("div");
             container.className = "dealerp-gl-dashboard";
-            workspace.appendChild(container);
+
+            /*
+             * Le dashboard doit etre place dans la zone principale
+             * du Workspace, juste apres le contenu Frappe masque.
+             * On evite le footer qui peut imposer une structure visuelle
+             * differente.
+             */
+            if (editor && editor.parentNode === workspace) {
+                editor.insertAdjacentElement("afterend", container);
+            } else if (footer && footer.parentNode === workspace) {
+                workspace.insertBefore(container, footer);
+            } else {
+                workspace.appendChild(container);
+            }
         }
 
         container.innerHTML = "";
@@ -183,11 +305,15 @@
         grid.className = "dealerp-gl-grid";
 
         if (habilitations.dashboard_logistique) {
-            grid.appendChild(create_card("Vue d'ensemble", "chart-line", [{
-                label: "Dashboard",
-                route: "gestion-logistique-dashboard",
-                icon: "bar-chart"
-            }]));
+            grid.appendChild(
+                create_card("Vue d'ensemble", "chart-line", [
+                    {
+                        label: "Dashboard",
+                        route: "gestion-logistique-dashboard",
+                        icon: "bar-chart"
+                    }
+                ])
+            );
         }
 
         grid.appendChild(
@@ -220,25 +346,27 @@
             ])
         );
 
-        grid.appendChild(
-            create_card("Pilotage", "chart-line", [
-                {
-                    label: "Dossiers",
-                    route: "List/Dossier",
-                    icon: "folder-open"
-                },
-                {
-                    label: "Expéditions",
-                    route: "List/Expedition",
-                    icon: "truck"
-                },
-                {
-                    label: "Prestations",
-                    route: "List/Prestation",
-                    icon: "briefcase"
-                }
-            ])
-        );
+        if (habilitations.reporting_operationnel) {
+            grid.appendChild(
+                create_card("Pilotage", "chart-line", [
+                    {
+                        label: "Dossiers",
+                        route: "List/Dossier",
+                        icon: "folder-open"
+                    },
+                    {
+                        label: "Expéditions",
+                        route: "List/Expedition",
+                        icon: "truck"
+                    },
+                    {
+                        label: "Prestations",
+                        route: "List/Prestation",
+                        icon: "briefcase"
+                    }
+                ])
+            );
+        }
 
         grid.appendChild(
             create_card("Référentiels", "settings", [
@@ -289,21 +417,188 @@
         frappe.call({
             method: "dealerp.api.dealerp_v1_habilitations.get_my_habilitations"
         }).then(r => {
-            render(r.message || {dashboard_logistique: false, reporting_operationnel: false, reporting_financier: false});
+            // La route peut avoir change pendant l'appel AJAX.
+            if (!dealerp_is_logistique_route()) {
+                return;
+            }
+
+            render(r.message || {
+                dashboard_logistique: false,
+                reporting_operationnel: false,
+                reporting_financier: false
+            });
         }).catch(() => {
-            render({dashboard_logistique: false, reporting_operationnel: false, reporting_financier: false});
+            if (!dealerp_is_logistique_route()) {
+                return;
+            }
+
+            render({
+                dashboard_logistique: false,
+                reporting_operationnel: false,
+                reporting_financier: false
+            });
         });
     }
 
-    frappe.after_ajax(() => {
-        if (frappe.get_route()[0] === "gestion-logistique") {
-            init();
+    function dealerp_init_dashboard_when_ready() {
+        if (!dealerp_is_logistique_route()) {
+            dealerp_restore_workspace();
+            return;
         }
+
+        let attempts = 0;
+        const max_attempts = 30;
+
+        function wait_for_workspace() {
+            if (!dealerp_is_logistique_route()) {
+                dealerp_restore_workspace();
+                return;
+            }
+
+            const workspace = document.querySelector(".layout-main-section");
+
+            /*
+             * Dès que la zone principale du Workspace existe,
+             * le dashboard peut être initialisé.
+             *
+             * On ne dépend plus de .editor-js-container car
+             * sa présence varie selon le rendu du Workspace Frappe.
+             */
+            if (workspace) {
+                init();
+                return;
+            }
+
+            attempts++;
+
+            if (attempts < max_attempts) {
+                setTimeout(wait_for_workspace, 100);
+            }
+        }
+
+        setTimeout(wait_for_workspace, 100);
+    }
+
+    function dealerp_handle_route_change() {
+        if (dealerp_is_logistique_route()) {
+            dealerp_init_dashboard_when_ready();
+        } else {
+            /*
+             * Dès qu'on quitte Gestion Logistique,
+             * restauration immédiate du Workspace Frappe.
+             */
+            dealerp_restore_workspace();
+        }
+    }
+
+    if (frappe.router && frappe.router.on) {
+        frappe.router.on("change", dealerp_handle_route_change);
+    }
+
+    $(document).on("page-change", dealerp_handle_route_change);
+
+    /*
+     * Surveillance supplémentaire :
+     * Frappe est une SPA et certains changements peuvent
+     * reconstruire le DOM sans événement exploitable.
+     */
+    let dealerp_previous_route = null;
+
+    setInterval(function () {
+        const current_route = dealerp_is_logistique_route();
+
+        if (current_route !== dealerp_previous_route) {
+            dealerp_previous_route = current_route;
+            dealerp_handle_route_change();
+        }
+    }, 300);
+
+    setTimeout(dealerp_handle_route_change, 300);
+})();
+
+
+/*
+ * ============================================================
+ * DEALERP - GARDE-FOU DE NAVIGATION
+ * ============================================================
+ *
+ * Frappe fonctionne comme une SPA :
+ * les anciennes pages peuvent rester dans le DOM.
+ *
+ * Ce garde-fou nettoie systématiquement le dashboard DEALERP
+ * dès que l'utilisateur quitte Gestion Logistique.
+ *
+ * IMPORTANT :
+ * On ne vide jamais le Workspace des autres modules.
+ * On supprime uniquement les éléments injectés par DEALERP.
+ */
+
+(function () {
+    "use strict";
+
+    function isGestionLogistique() {
+        const path = (window.location.pathname || "")
+            .replace(/\/+$/, "")
+            .toLowerCase();
+
+        return path === "/app/gestion-logistique";
+    }
+
+    function cleanupDealerpDashboard() {
+        /*
+         * Supprime UNIQUEMENT notre dashboard injecté.
+         */
+        document
+            .querySelectorAll(".dealerp-gl-dashboard")
+            .forEach(function (element) {
+                element.remove();
+            });
+
+        /*
+         * Restaure les éléments Workspace éventuellement masqués.
+         */
+        document
+            .querySelectorAll(".editor-js-container")
+            .forEach(function (element) {
+                element.style.display = "";
+            });
+
+        document
+            .querySelectorAll(".workspace-footer")
+            .forEach(function (element) {
+                element.style.display = "";
+            });
+    }
+
+    function enforceCleanup() {
+        /*
+         * Si nous ne sommes PAS sur Gestion Logistique,
+         * aucune trace du dashboard ne doit subsister.
+         */
+        if (!isGestionLogistique()) {
+            cleanupDealerpDashboard();
+        }
+    }
+
+    /*
+     * Nettoyage avant et après stabilisation de la navigation SPA.
+     */
+    frappe.router.on("change", function () {
+        enforceCleanup();
+
+        setTimeout(enforceCleanup, 0);
+        setTimeout(enforceCleanup, 100);
+        setTimeout(enforceCleanup, 300);
     });
 
-    $(document).on("page-change", () => {
-        if (frappe.get_route()[0] === "gestion-logistique") {
-            init();
-        }
+    /*
+     * Protection au chargement initial.
+     */
+    $(document).ready(function () {
+        enforceCleanup();
     });
+
+    console.log(
+        "[DEALERP] Garde-fou de navigation Gestion Logistique actif"
+    );
 })();

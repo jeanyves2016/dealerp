@@ -6,13 +6,13 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "informations_générales_section",
+  "informations_g\u00e9n\u00e9rales_section",
   "dossier_number",
   "customer",
   "company",
   "type_de_dossier",
   "owner_user",
-  "onglet_détails_section",
+  "onglet_d\u00e9tails_section",
   "customer_reference",
   "internal_reference",
   "description",
@@ -24,14 +24,15 @@
  ],
  "fields": [
   {
-   "fieldname": "informations_générales_section",
+   "fieldname": "informations_g\u00e9n\u00e9rales_section",
    "fieldtype": "Section Break",
-   "label": "Informations générales"
+   "label": "Informations g\u00e9n\u00e9rales"
   },
   {
    "fieldname": "dossier_number",
    "fieldtype": "Data",
-   "label": "N° Dossier"
+   "label": "N\u00b0 Dossier",
+   "read_only": 1
   },
   {
    "fieldname": "customer",
@@ -42,7 +43,7 @@
   {
    "fieldname": "company",
    "fieldtype": "Link",
-   "label": "Société",
+   "label": "Soci\u00e9t\u00e9",
    "options": "Company"
   },
   {
@@ -58,19 +59,19 @@
    "options": "User"
   },
   {
-   "fieldname": "onglet_détails_section",
+   "fieldname": "onglet_d\u00e9tails_section",
    "fieldtype": "Section Break",
-   "label": "Onglet détails"
+   "label": "Onglet d\u00e9tails"
   },
   {
    "fieldname": "customer_reference",
    "fieldtype": "Data",
-   "label": "Référence client"
+   "label": "R\u00e9f\u00e9rence client"
   },
   {
    "fieldname": "internal_reference",
    "fieldtype": "Data",
-   "label": "Référence interne"
+   "label": "R\u00e9f\u00e9rence interne"
   },
   {
    "fieldname": "description",
@@ -80,7 +81,7 @@
   {
    "fieldname": "priority",
    "fieldtype": "Select",
-   "label": "Priorité",
+   "label": "Priorit\u00e9",
    "options": "\nLow\nMedium\nHigh"
   },
   {
@@ -109,13 +110,20 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-07-29 21:04:42.822168",
- "modified_by": "Administrator",
+ "modified": "2026-09-14 22:31:54.036238",
+ "modified_by": "info@dealtonsite.ci",
  "module": "Dealerp",
  "name": "Dossier",
  "naming_rule": "Expression",
  "owner": "info@dealtonsite.ci",
  "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "write": 1
+  },
   {
    "create": 1,
    "delete": 1,
@@ -127,8 +135,61 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Delivery Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Delivery User"
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "write": 1
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Analytics"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Report Manager"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "DealERP Reporting"
   }
  ],
+ "route": "route",
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
  "sort_field": "modified",

@@ -1,0 +1,17 @@
+{
+  "doctype": "DocType",
+  "name": "Proforma Import Item",
+  "module": "Dealerp",
+  "custom": 0,
+  "istable": 1,
+  "editable_grid": 1,
+  "fields": [
+    {"fieldname":"item_code","label":"Article","fieldtype":"Link","options":"Item","reqd":1,"in_list_view":1},
+    {"fieldname":"description","label":"Désignation","fieldtype":"Data","in_list_view":1},
+    {"fieldname":"qty","label":"Quantité","fieldtype":"Float","reqd":1,"default":"1","in_list_view":1},
+    {"fieldname":"rate","label":"Prix unitaire","fieldtype":"Currency","reqd":1,"default":"0","in_list_view":1},
+    {"fieldname":"amount","label":"Montant","fieldtype":"Currency","read_only":1,"in_list_view":1}
+  ],
+  "permissions": [],
+  "engine": "InnoDB"
+}

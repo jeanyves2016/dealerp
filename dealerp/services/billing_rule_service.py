@@ -3,33 +3,56 @@ from frappe.utils import flt
 
 
 def get_base_amount(rule):
-    """Retourne la base financière d'une règle."""
+    """Retourne la base financière HT d'une règle."""
+
+    if not rule.base_item:
+        return 0
+
+    if not rule.get("article_concerne"):
+        if rule.base_type == "Prestation":
+            return flt(
+                frappe.db.get_value(
+                    "Prestation",
+                    rule.base_item,
+                    "invoiced_revenue"
+                )
+            )
+
+        return 0
 
     if rule.base_type == "Prestation":
-        if not rule.base_item:
-            return 0
+        filters = {
+            "prestation": rule.base_item,
+            "item": rule.article_concerne,
+        }
 
-        return flt(
-            frappe.db.get_value(
-                "Prestation",
-                rule.base_item,
-                "invoiced_revenue"
-            )
+    else:
+        return 0
+
+    lignes = frappe.get_all(
+        "Prestation Ligne",
+        filters=filters,
+        fields=["name"],
+    )
+
+    if not lignes:
+        return 0
+
+    total = 0
+
+    for ligne in lignes:
+        total += flt(
+            frappe.db.sql("""
+                SELECT COALESCE(SUM(sii.net_amount), 0)
+                FROM `tabSales Invoice Item` sii
+                INNER JOIN `tabSales Invoice` si
+                    ON si.name = sii.parent
+                WHERE si.docstatus = 1
+                  AND sii.custom_prestation_ligne = %s
+            """, ligne.name)[0][0]
         )
 
-    if rule.base_type == "Expédition":
-        if not rule.base_item:
-            return 0
-
-        return flt(
-            frappe.db.get_value(
-                "Expedition",
-                rule.base_item,
-                "invoiced_revenue"
-            )
-        )
-
-    return 0
+    return flt(total)
 
 
 def calculate_rule(rule):
@@ -68,7 +91,7 @@ def calculate_rule(rule):
 
 
 def get_billing_rules_for_reference(base_type, base_name):
-    """Retourne les règles actives liées à une Prestation ou Expédition."""
+    """Retourne les règles actives liées à une Prestation."""
 
     return frappe.get_all(
         "Deal Billing Rule",
@@ -87,13 +110,14 @@ def get_billing_rules_for_reference(base_type, base_name):
             "fixed_amount",
             "minimum_amount",
             "maximum_amount",
+            "article_concerne",
         ],
     )
 
 
 @frappe.whitelist()
 def calculate_honoraires(base_type, base_name):
-    """Calcule les honoraires applicables à une Prestation ou Expédition."""
+    """Calcule les honoraires applicables à une Prestation."""
 
     rules = get_billing_rules_for_reference(
         base_type,
@@ -114,6 +138,48 @@ def calculate_honoraires(base_type, base_name):
                 "billing_rule": calculation["rule"],
                 "base_type": calculation["base_type"],
                 "base_reference": calculation["base_reference"],
+                "article_concerne": rule.get("article_concerne"),
             })
 
     return result
+
+@frappe.whitelist()
+def create_honoraires_prestation_ligne(prestation, item_code, montant, expedition=None):
+    if not prestation or not frappe.db.exists("Prestation", prestation):
+        frappe.throw("La Prestation sélectionnée n'existe pas.")
+
+    if not item_code or not frappe.db.exists("Item", item_code):
+        frappe.throw("L'article d'honoraire sélectionné n'existe pas.")
+
+    if expedition:
+        prestation_dossier = frappe.db.get_value(
+            "Prestation",
+            prestation,
+            "dossier",
+        )
+        expedition_dossier = frappe.db.get_value(
+            "Expedition",
+            expedition,
+            "deal_dossier",
+        )
+
+        if not expedition_dossier or prestation_dossier != expedition_dossier:
+            frappe.throw(
+                "L'Expédition et la Prestation doivent appartenir au même Dossier."
+            )
+
+    ligne = frappe.get_doc({
+        "doctype": "Prestation Ligne",
+        "prestation": prestation,
+        "item": item_code,
+        "nature": "Honoraire",
+        "refacturable": 1,
+        "expedition": expedition,
+        "qty": 1,
+        "vente_unitaire_prevue": montant,
+    })
+
+    ligne.insert()
+
+    return ligne.name
+

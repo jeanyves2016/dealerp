@@ -140,12 +140,12 @@ frappe.pages["gestion-logistique-dashboard"].on_page_load = function (wrapper) {
 
             </div>
 
-            <div class="deal-section-title">
+            <div class="deal-section-title" id="deal-financial-section-title">
                 <span>Situation financière</span>
                 <small>ERPNext Accounting</small>
             </div>
 
-            <div class="deal-finance-grid">
+            <div class="deal-finance-grid" id="deal-financial-section">
 
                 <div class="deal-finance-card">
                     <div class="deal-finance-top">
@@ -213,7 +213,7 @@ frappe.pages["gestion-logistique-dashboard"].on_page_load = function (wrapper) {
 
             </div>
 
-            <div class="deal-chart-panel">
+            <div class="deal-chart-panel" id="deal-financial-chart-section">
 
             <div class="deal-panel-header">
                 <div>
@@ -592,21 +592,57 @@ function load_dashboard() {
                 $("#kpi-taches").text(data.taches || 0);
                 $("#kpi-retard").text(data.taches_en_retard || 0);
 
-                $("#finance-ca").text(currency(data.ca));
-                $("#finance-encaissements").text(currency(data.encaissements));
-                $("#finance-impayes").text(currency(data.impayes));
+                // -------------------------------------------------
+                // HABILITATION REPORTING FINANCIER
+                // -------------------------------------------------
 
-                const taux = Number(data.taux_encaissement || 0);
-
-                $("#finance-taux").text(`${taux.toFixed(1)} %`);
-                $("#finance-progress").css(
-                    "width",
-                    `${Math.min(taux, 100)}%`
+                const can_view_financial = Boolean(
+                    data.can_view_financial
                 );
+
+                if (can_view_financial) {
+
+                    // Affichage des données financières
+                    $("#deal-financial-section-title").show();
+                    $("#deal-financial-section").show();
+                    $("#deal-financial-chart-section").show();
+
+                    $("#finance-ca").text(currency(data.ca));
+                    $("#finance-encaissements").text(
+                        currency(data.encaissements)
+                    );
+                    $("#finance-impayes").text(
+                        currency(data.impayes)
+                    );
+
+                    const taux = Number(
+                        data.taux_encaissement || 0
+                    );
+
+                    $("#finance-taux").text(
+                        `${taux.toFixed(1)} %`
+                    );
+
+                    $("#finance-progress").css(
+                        "width",
+                        `${Math.min(taux, 100)}%`
+                    );
+
+                    render_financial_chart(
+                        data.evolution_financiere || []
+                    );
+
+                } else {
+
+                    // Aucun accès financier :
+                    // on masque complètement les sections
+                    $("#deal-financial-section-title").hide();
+                    $("#deal-financial-section").hide();
+                    $("#deal-financial-chart-section").hide();
+                }
 
                 render_dossiers(data.dossiers_recents || []);
                 render_expeditions(data.expeditions_recentes || []);
-                render_financial_chart(data.evolution_financiere || []);
             },
 
             error: function () {

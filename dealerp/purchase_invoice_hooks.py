@@ -3,6 +3,8 @@ import frappe
 from dealerp.validation import (
     validate_same_company,
     validate_invoice_reference,
+    validate_invoice_analytic_link,
+    validate_invoice_prestation_lines,
 )
 
 from dealerp.financial import (
@@ -118,8 +120,10 @@ def _recalculate(doc):
 def on_validate(doc, method):
 
     validate_purchase_invoice_dossier(doc)
+    validate_invoice_analytic_link(doc)
 
     validate_invoice_reference(doc)
+    validate_invoice_prestation_lines(doc)
 
 
 def on_submit(doc, method):
@@ -143,4 +147,18 @@ def on_update_after_submit(doc, method):
 
 
 def on_trash(doc, method):
-    _recalculate(doc)
+    if (
+        doc.custom_expedition_shipment
+        and frappe.db.exists("Expedition", doc.custom_expedition_shipment)
+    ):
+        recalculate_expedition(doc.custom_expedition_shipment)
+
+    if (
+        doc.custom_prestation
+        and frappe.db.exists("Prestation", doc.custom_prestation)
+    ):
+        recalculate_prestation(doc.custom_prestation)
+
+    if doc.custom_dossier:
+        from dealerp.financial import recalculate_dossier
+        recalculate_dossier(doc.custom_dossier)

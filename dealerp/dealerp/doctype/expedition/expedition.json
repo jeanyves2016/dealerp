@@ -8,7 +8,7 @@
  "field_order": [
   "dossier_section",
   "deal_dossier",
-  "opération_section",
+  "op\u00e9ration_section",
   "transit_type",
   "operation_type",
   "column_break_ylrx",
@@ -49,14 +49,14 @@
    "fieldname": "deal_dossier",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Numéro Dossier",
+   "label": "Num\u00e9ro Dossier",
    "options": "Dossier",
    "reqd": 1
   },
   {
-   "fieldname": "opération_section",
+   "fieldname": "op\u00e9ration_section",
    "fieldtype": "Section Break",
-   "label": "Opération"
+   "label": "Op\u00e9ration"
   },
   {
    "fieldname": "transit_type",
@@ -68,7 +68,7 @@
   {
    "fieldname": "operation_type",
    "fieldtype": "Link",
-   "label": "Type d'opération",
+   "label": "Type d'op\u00e9ration",
    "options": "Type operation"
   },
   {
@@ -141,49 +141,49 @@
   {
    "fieldname": "estimated_revenue",
    "fieldtype": "Currency",
-   "label": "CA prévu",
+   "label": "CA pr\u00e9vu",
    "read_only": 1
   },
   {
    "fieldname": "invoiced_revenue",
    "fieldtype": "Currency",
-   "label": "CA facturé",
+   "label": "CA factur\u00e9",
    "read_only": 1
   },
   {
    "fieldname": "total_cost",
    "fieldtype": "Currency",
-   "label": "Coût total",
+   "label": "Co\u00fbt total",
    "read_only": 1
   },
   {
    "fieldname": "estimated_margin",
    "fieldtype": "Currency",
-   "label": "Marge estimée",
+   "label": "Marge estim\u00e9e",
    "read_only": 1
   },
   {
    "fieldname": "actual_margin",
    "fieldtype": "Currency",
-   "label": "Marge réelle",
+   "label": "Marge r\u00e9elle",
    "read_only": 1
   },
   {
    "fieldname": "profitability_percent",
    "fieldtype": "Percent",
-   "label": "Rentabilité (%)",
+   "label": "Rentabilit\u00e9 (%)",
    "read_only": 1
   },
   {
    "fieldname": "collected_revenue",
    "fieldtype": "Currency",
-   "label": "CA encaissé",
+   "label": "CA encaiss\u00e9",
    "read_only": 1
   },
   {
    "fieldname": "outstanding_revenue",
    "fieldtype": "Currency",
-   "label": "Reste à encaisser",
+   "label": "Reste \u00e0 encaisser",
    "read_only": 1
   },
   {
@@ -217,19 +217,25 @@
   {
    "fieldname": "payments_html",
    "fieldtype": "HTML",
-   "label": "Règlements"
+   "label": "R\u00e8glements"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-15 21:56:43.472259",
- "modified_by": "info@dealtonsite.ci",
+ "modified": "2026-08-19 14:59:26.138778",
+ "modified_by": "Administrator",
  "module": "Dealerp",
  "name": "Expedition",
  "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager"
+  },
   {
    "create": 1,
    "delete": 1,
@@ -241,6 +247,57 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Delivery Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Sales User"
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Delivery User",
+   "write": 1
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Analytics"
+  },
+  {
+   "export": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Report Manager"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "DealERP Reporting"
   }
  ],
  "row_format": "Dynamic",

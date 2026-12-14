@@ -1,0 +1,113 @@
+{
+  "doctype": "DocType",
+  "name": "Prestation Ligne",
+  "module": "Dealerp",
+  "istable": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "prestation",
+    "item",
+    "nature",
+    "refacturable",
+    "expedition",
+    "qty",
+    "cout_unitaire_prevu",
+    "vente_unitaire_prevue",
+    "cout_prevu",
+    "cout_reel",
+    "vente_prevue",
+    "vente_reelle",
+    "observation"
+  ],
+  "fields": [
+    {
+      "fieldname": "prestation",
+      "label": "Prestation",
+      "fieldtype": "Link",
+      "options": "Prestation",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "item",
+      "label": "Item",
+      "fieldtype": "Link",
+      "options": "Item",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "nature",
+      "label": "Nature",
+      "fieldtype": "Select",
+      "options": "Honoraire\nDébours commercial\nTaxe / redevance réglementaire\nFrais interne non refacturé",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "refacturable",
+      "label": "Refacturable",
+      "fieldtype": "Check",
+      "default": "1",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "expedition",
+      "label": "Expédition",
+      "fieldtype": "Link",
+      "options": "Expedition",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "qty",
+      "label": "Quantité",
+      "fieldtype": "Float",
+      "default": "1",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "cout_unitaire_prevu",
+      "label": "Coût unitaire prévu HT",
+      "fieldtype": "Currency"
+    },
+    {
+      "fieldname": "vente_unitaire_prevue",
+      "label": "Vente unitaire prévue HT",
+      "fieldtype": "Currency"
+    },
+    {
+      "fieldname": "cout_prevu",
+      "label": "Coût prévu HT",
+      "fieldtype": "Currency",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "cout_reel",
+      "label": "Coût réel HT",
+      "fieldtype": "Currency",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "vente_prevue",
+      "label": "Vente prévue HT",
+      "fieldtype": "Currency",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "vente_reelle",
+      "label": "Vente réelle HT",
+      "fieldtype": "Currency",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "observation",
+      "label": "Observation",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

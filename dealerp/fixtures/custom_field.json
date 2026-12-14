@@ -8,5 +8,47 @@
     "label": "Prestation",
     "options": "Prestation",
     "insert_after": "project"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Journal Entry Account-custom_dossier",
+    "dt": "Journal Entry Account",
+    "fieldname": "custom_dossier",
+    "label": "Dossier",
+    "fieldtype": "Link",
+    "options": "Dossier",
+    "insert_after": "project",
+    "in_list_view": 1
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Journal Entry Account-custom_prestation",
+    "dt": "Journal Entry Account",
+    "fieldname": "custom_prestation",
+    "label": "Prestation",
+    "fieldtype": "Link",
+    "options": "Prestation",
+    "insert_after": "custom_dossier",
+    "in_list_view": 1
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Journal Entry Account-custom_expedition_shipment",
+    "dt": "Journal Entry Account",
+    "fieldname": "custom_expedition_shipment",
+    "label": "Expédition",
+    "fieldtype": "Link",
+    "options": "Expedition",
+    "insert_after": "custom_prestation",
+    "in_list_view": 1
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Dossier-direct_expense_cost",
+    "dt": "Dossier",
+    "fieldname": "direct_expense_cost",
+    "label": "Dépenses directes",
+    "fieldtype": "Currency",
+    "insert_after": "total_cost"
   }
 ]

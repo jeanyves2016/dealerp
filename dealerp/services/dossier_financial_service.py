@@ -42,6 +42,26 @@ def _get_allocated_payments(dossier_name, reference_doctype):
     return flt(result[0][0] if result else 0)
 
 
+def _get_direct_expense_cost(dossier_name):
+    """
+    Retourne les dépenses directes nettes des écritures
+    comptables soumises et rattachées au Dossier.
+    """
+    result = frappe.db.sql(
+        """
+        SELECT COALESCE(SUM(jea.debit - jea.credit), 0)
+        FROM `tabJournal Entry Account` jea
+        INNER JOIN `tabJournal Entry` je ON je.name = jea.parent
+        INNER JOIN `tabAccount` acc ON acc.name = jea.account
+        WHERE je.docstatus = 1
+        AND jea.custom_dossier = %s
+        AND acc.root_type = 'Expense'
+        """,
+        dossier_name,
+    )
+    return flt(result[0][0] if result else 0)
+
+
 def recalculate_dossier(dossier_name: str):
     """
     Recalcule la situation financière complète d'un Dossier.
@@ -78,7 +98,7 @@ def recalculate_dossier(dossier_name: str):
         """
         SELECT
             COUNT(*) AS invoice_count,
-            COALESCE(SUM(grand_total), 0) AS invoiced_revenue,
+            COALESCE(SUM(net_total), 0) AS invoiced_revenue,
             COALESCE(SUM(outstanding_amount), 0) AS outstanding_revenue
         FROM `tabSales Invoice`
         WHERE docstatus = 1
@@ -105,11 +125,10 @@ def recalculate_dossier(dossier_name: str):
         "Sales Invoice",
     )
 
-    # On calcule le reste à encaisser à partir
-    # des paiements réellement enregistrés.
-    outstanding_revenue = max(
-        invoiced_revenue - collected_revenue,
-        0,
+    # L'encours provient directement des factures validées.
+    # ERPNext maintient outstanding_amount comme source de vérité.
+    outstanding_revenue = flt(
+        sales.outstanding_revenue
     )
 
     # ==================================================
@@ -120,7 +139,7 @@ def recalculate_dossier(dossier_name: str):
         """
         SELECT
             COUNT(*) AS invoice_count,
-            COALESCE(SUM(grand_total), 0) AS total_cost,
+            COALESCE(SUM(net_total), 0) AS total_cost,
             COALESCE(SUM(outstanding_amount), 0) AS outstanding_cost
         FROM `tabPurchase Invoice`
         WHERE docstatus = 1
@@ -147,18 +166,21 @@ def recalculate_dossier(dossier_name: str):
         "Purchase Invoice",
     )
 
-    outstanding_cost = max(
-        total_cost - paid_cost,
-        0,
+    # L'encours fournisseur provient directement des factures validées.
+    outstanding_cost = flt(
+        purchases.outstanding_cost
     )
 
     # ==================================================
     # MARGE
     # ==================================================
 
+    direct_expense_cost = _get_direct_expense_cost(dossier_name)
+
     actual_margin = (
         invoiced_revenue
         - total_cost
+        - direct_expense_cost
     )
 
     if invoiced_revenue:
@@ -191,6 +213,7 @@ def recalculate_dossier(dossier_name: str):
         "outstanding_revenue": outstanding_revenue,
 
         "total_cost": total_cost,
+        "direct_expense_cost": direct_expense_cost,
         "paid_cost": paid_cost,
         "outstanding_cost": outstanding_cost,
 
@@ -324,6 +347,30 @@ def get_dossier_financial_details(dossier_name):
         as_dict=True,
     )
 
+    direct_expenses = frappe.db.sql(
+        """
+        SELECT
+            je.name AS journal_entry,
+            je.posting_date,
+            jea.account,
+            jea.debit,
+            jea.credit,
+            (jea.debit - jea.credit) AS amount,
+            jea.custom_prestation AS prestation,
+            jea.custom_expedition_shipment AS expedition,
+            jea.user_remark
+        FROM `tabJournal Entry Account` jea
+        INNER JOIN `tabJournal Entry` je ON je.name = jea.parent
+        INNER JOIN `tabAccount` acc ON acc.name = jea.account
+        WHERE je.docstatus = 1
+        AND jea.custom_dossier = %s
+        AND acc.root_type = 'Expense'
+        ORDER BY je.posting_date DESC, je.name DESC
+        """,
+        dossier_name,
+        as_dict=True,
+    )
+
     dossier = frappe.get_doc(
         "Dossier",
         dossier_name,
@@ -334,12 +381,14 @@ def get_dossier_financial_details(dossier_name):
         "purchase_invoices": purchase_invoices,
         "sales_payments": sales_payments,
         "purchase_payments": purchase_payments,
+        "direct_expenses": direct_expenses,
 
         "invoiced_revenue": dossier.invoiced_revenue or 0,
         "collected_revenue": dossier.collected_revenue or 0,
         "outstanding_revenue": dossier.outstanding_revenue or 0,
 
         "total_cost": dossier.total_cost or 0,
+        "direct_expense_cost": dossier.direct_expense_cost or 0,
         "paid_cost": dossier.paid_cost or 0,
         "outstanding_cost": dossier.outstanding_cost or 0,
 

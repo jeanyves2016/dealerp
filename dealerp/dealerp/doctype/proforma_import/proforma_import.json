@@ -1,0 +1,228 @@
+{
+  "doctype": "DocType",
+  "name": "Proforma Import",
+  "module": "Dealerp",
+  "custom": 0,
+  "autoname": "naming_series:",
+  "naming_rule": "By \"Naming Series\" field",
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "label": "Series",
+      "fieldtype": "Select",
+      "options": "PRO-IMP-.YYYY.-",
+      "default": "PRO-IMP-.YYYY.-",
+      "reqd": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "section_source",
+      "label": "Document source",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "proforma_pdf",
+      "label": "Proforma PDF",
+      "fieldtype": "Attach",
+      "reqd": 1
+    },
+    {
+      "fieldname": "proforma_reference",
+      "label": "Référence proforma",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "proforma_date",
+      "label": "Date de la proforma",
+      "fieldtype": "Date"
+    },
+    {
+      "fieldname": "extracted_text",
+      "label": "Texte extrait du PDF",
+      "fieldtype": "Long Text",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_customer",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "customer_name_from_pdf",
+      "label": "Raison sociale extraite",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "customer_ncc",
+      "label": "NCC du client",
+      "fieldtype": "Data",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "customer",
+      "label": "Client ERPNext",
+      "fieldtype": "Link",
+      "options": "Customer",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "Société",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "section_items",
+      "label": "Lignes de la proforma",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "items",
+      "label": "Articles",
+      "fieldtype": "Table",
+      "options": "Proforma Import Item",
+      "reqd": 1
+    },
+    {
+      "fieldname": "discount_amount",
+      "label": "Remise globale",
+      "fieldtype": "Currency",
+      "default": "0"
+    },
+    {
+      "fieldname": "total_after_discount",
+      "label": "Total HT après remise",
+      "fieldtype": "Currency",
+      "read_only": 1,
+      "default": "0"
+    },
+    {
+      "fieldname": "section_order",
+      "label": "Résultat",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "sales_order",
+      "label": "Commande client créée",
+      "fieldtype": "Link",
+      "options": "Sales Order",
+      "read_only": 1
+    },
+    {
+      "fieldname": "processing_status",
+      "label": "Statut du traitement",
+      "fieldtype": "Select",
+      "options": "À vérifier\nPrêt à créer\nCommande créée",
+      "default": "À vérifier",
+      "read_only": 1
+    },
+    {
+      "fieldname": "vat_mode",
+      "label": "Mode TVA",
+      "fieldtype": "Select",
+      "options": "Automatique\nOui\nNon",
+      "default": "Automatique",
+      "insert_after": "discount_amount"
+    },
+    {
+      "fieldname": "vat_detection_status",
+      "label": "Détection TVA",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "insert_after": "vat_mode"
+    },
+    {
+      "fieldname": "detected_vat_rate",
+      "label": "Taux de TVA détecté (%)",
+      "fieldtype": "Percent",
+      "read_only": 1,
+      "insert_after": "vat_detection_status"
+    },
+    {
+      "fieldname": "detected_vat_amount",
+      "label": "Montant de TVA détecté",
+      "fieldtype": "Currency",
+      "read_only": 1,
+      "insert_after": "detected_vat_rate"
+    },
+    {
+      "fieldname": "currency",
+      "label": "Devise",
+      "fieldtype": "Link",
+      "options": "Currency",
+      "default": "XOF"
+    },
+    {
+      "fieldname": "section_acceptance",
+      "label": "Acceptation du client",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "customer_accepted",
+      "label": "Proforma acceptée par le client",
+      "fieldtype": "Check",
+      "default": "0",
+      "reqd": 1
+    },
+    {
+      "fieldname": "acceptance_date",
+      "label": "Date d’acceptation",
+      "fieldtype": "Date"
+    },
+    {
+      "fieldname": "acceptance_method",
+      "label": "Mode de confirmation",
+      "fieldtype": "Select",
+      "options": "\nEmail\nBon de commande signé\nWhatsApp / message\nAutre"
+    },
+    {
+      "fieldname": "acceptance_note",
+      "label": "Référence de la preuve / commentaire",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Sales User",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 0,
+      "report": 1,
+      "export": 0,
+      "print": 1,
+      "email": 0,
+      "share": 0
+    },
+    {
+      "role": "Sales Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "share": 1
+    },
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1,
+      "report": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "share": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "track_changes": 1,
+  "engine": "InnoDB"
+}

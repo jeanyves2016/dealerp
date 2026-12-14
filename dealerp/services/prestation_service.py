@@ -1,6 +1,8 @@
 import frappe
 from frappe.utils import add_days
 
+from dealerp.api.dealerp_v1_habilitations import has_permission
+
 
 def create_prestation_tasks(prestation_name):
     prestation = frappe.get_doc("Prestation", prestation_name)
@@ -55,23 +57,53 @@ def create_prestation_tasks(prestation_name):
 
 
 def recalculate_prestation(prestation_name: str):
-    """Recalcule les KPI financiers d'une prestation."""
+    """Recalcule les KPI financiers HT d'une prestation à partir des lignes de facture."""
 
     prestation = frappe.get_doc("Prestation", prestation_name)
 
-    purchase_total = frappe.db.sql("""
-        SELECT COALESCE(SUM(grand_total), 0)
-        FROM `tabPurchase Invoice`
-        WHERE docstatus = 1
-        AND custom_prestation = %s
-    """, prestation_name)[0][0]
+    lignes = frappe.get_all(
+        "Prestation Ligne",
+        filters={"prestation": prestation_name},
+        fields=["name"],
+    )
 
-    sales_total = frappe.db.sql("""
-        SELECT COALESCE(SUM(grand_total), 0)
-        FROM `tabSales Invoice`
-        WHERE docstatus = 1
-        AND custom_prestation = %s
-    """, prestation_name)[0][0]
+    purchase_total = 0
+    sales_total = 0
+
+    for ligne in lignes:
+        purchase_amount = frappe.db.sql("""
+            SELECT COALESCE(SUM(pii.net_amount), 0)
+            FROM `tabPurchase Invoice Item` pii
+            INNER JOIN `tabPurchase Invoice` pi
+                ON pi.name = pii.parent
+            WHERE pi.docstatus = 1
+              AND pii.custom_prestation_ligne = %s
+        """, ligne.name)[0][0]
+
+        sales_amount = frappe.db.sql("""
+            SELECT COALESCE(SUM(sii.net_amount), 0)
+            FROM `tabSales Invoice Item` sii
+            INNER JOIN `tabSales Invoice` si
+                ON si.name = sii.parent
+            WHERE si.docstatus = 1
+              AND sii.custom_prestation_ligne = %s
+        """, ligne.name)[0][0]
+
+        purchase_amount = frappe.utils.flt(purchase_amount)
+        sales_amount = frappe.utils.flt(sales_amount)
+
+        frappe.db.set_value(
+            "Prestation Ligne",
+            ligne.name,
+            {
+                "cout_reel": purchase_amount,
+                "vente_reelle": sales_amount,
+            },
+            update_modified=False,
+        )
+
+        purchase_total += purchase_amount
+        sales_total += sales_amount
 
     purchase_total = frappe.utils.flt(purchase_total)
     sales_total = frappe.utils.flt(sales_total)
@@ -109,6 +141,20 @@ def get_financial_details(prestation_name):
             -> Factures clients / fournisseurs
             -> Règlements via Payment Entry Reference
     """
+
+    # --------------------------------------------------
+    # SECURITE REPORTING FINANCIER
+    # --------------------------------------------------
+
+    if not has_permission("REPORTING_FINANCIER"):
+        return {
+            "sales_invoices": [],
+            "purchase_invoices": [],
+            "payments": [],
+            "collected_revenue": 0,
+            "outstanding_revenue": 0,
+            "collection_percent": 0,
+        }
 
     # --------------------------------------------------
     # FACTURES CLIENTS
@@ -242,8 +288,25 @@ def get_financial_details(prestation_name):
         if row.docstatus == 1
     )
 
-    collected_revenue = (
-        invoiced_revenue - outstanding_revenue
+    # Encaissements réels : allocations des paiements clients soumis.
+    collected_result = frappe.db.sql(
+        """
+        SELECT COALESCE(SUM(per.allocated_amount), 0)
+        FROM `tabPayment Entry Reference` per
+        INNER JOIN `tabPayment Entry` pe
+            ON pe.name = per.parent
+        INNER JOIN `tabSales Invoice` si
+            ON si.name = per.reference_name
+        WHERE pe.docstatus = 1
+          AND per.reference_doctype = 'Sales Invoice'
+          AND si.docstatus = 1
+          AND si.custom_prestation = %s
+        """,
+        prestation_name,
+    )
+
+    collected_revenue = frappe.utils.flt(
+        collected_result[0][0] if collected_result else 0
     )
 
     if invoiced_revenue:

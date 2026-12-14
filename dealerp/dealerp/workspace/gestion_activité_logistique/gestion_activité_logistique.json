@@ -1,0 +1,483 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"title\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h2\\\"><b>DEALERP</b></span>\", \"level\": 2, \"col\": 12}}, {\"id\": \"dashboard\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dashboard\", \"col\": 4}}, {\"id\": \"spacer1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"metiers\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h3\\\"><b>Acc\u00e8s m\u00e9tiers</b></span>\", \"level\": 3, \"col\": 12}}, {\"id\": \"clients\", \"type\": \"card\", \"data\": {\"card_name\": \"\ud83d\udc65 Clients & CRM\", \"col\": 4}}, {\"id\": \"ventes\", \"type\": \"card\", \"data\": {\"card_name\": \"\ud83d\udcbc Ventes\", \"col\": 4}}, {\"id\": \"dossiers\", \"type\": \"card\", \"data\": {\"card_name\": \"\ud83d\udcc1 Dossiers & Prestations\", \"col\": 4}}, {\"id\": \"exploitation\", \"type\": \"card\", \"data\": {\"card_name\": \"\ud83d\ude9a Exploitation\", \"col\": 4}}, {\"id\": \"achats\", \"type\": \"card\", \"data\": {\"card_name\": \"\ud83d\uded2 Achats\", \"col\": 4}}, {\"id\": \"facturation\", \"type\": \"card\", \"data\": {\"card_name\": \"\ud83d\udcb0 Facturation & Tr\u00e9sorerie\", \"col\": 4}}, {\"id\": \"finance\", \"type\": \"card\", \"data\": {\"card_name\": \"\ud83d\udcc8 Finance & Pilotage\", \"col\": 4}}, {\"id\": \"spacer2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"configuration\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h3\\\"><b>Configuration Dealerp</b></span>\", \"level\": 3, \"col\": 12}}, {\"id\": \"configcard\", \"type\": \"card\", \"data\": {\"card_name\": \"\u2699\ufe0f Configuration Dealerp\", \"col\": 12}}]",
+ "creation": "2026-09-10 22:34:14.914019",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Gestion Activit\u00e9 Logistique",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\udcca Pilotage",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dashboard",
+   "link_count": 0,
+   "link_to": "gestion-logistique-dashboard",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\udc65 Clients & CRM",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Clients",
+   "link_count": 0,
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Contacts",
+   "link_count": 0,
+   "link_to": "Contact",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Devis",
+   "link_count": 0,
+   "link_to": "Quotation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\udcbc Ventes",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Commandes clients",
+   "link_count": 0,
+   "link_to": "Sales Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\udcc1 Dossiers & Prestations",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dossiers",
+   "link_count": 0,
+   "link_to": "Dossier",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prestations",
+   "link_count": 0,
+   "link_to": "Prestation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\ude9a Exploitation",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Exp\u00e9ditions",
+   "link_count": 0,
+   "link_to": "Expedition",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "T\u00e2ches",
+   "link_count": 0,
+   "link_to": "Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\uded2 Achats",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fournisseurs",
+   "link_count": 0,
+   "link_to": "Supplier",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Commandes fournisseurs",
+   "link_count": 0,
+   "link_to": "Purchase Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Factures fournisseurs",
+   "link_count": 0,
+   "link_to": "Purchase Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\udcb0 Facturation & Tr\u00e9sorerie",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Factures clients",
+   "link_count": 0,
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "R\u00e8glements",
+   "link_count": 0,
+   "link_to": "Payment Entry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\ud83d\udcc8 Finance & Pilotage",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u2699\ufe0f Configuration Dealerp",
+   "link_count": 8,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Types de dossier",
+   "link_count": 0,
+   "link_to": "Type de dossier",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Types de prestation",
+   "link_count": 0,
+   "link_to": "Prestation Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Mod\u00e8les de t\u00e2ches",
+   "link_count": 0,
+   "link_to": "Prestation Type Task",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Types d'op\u00e9ration",
+   "link_count": 0,
+   "link_to": "Type operation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Types de transit",
+   "link_count": 0,
+   "link_to": "Type de transit",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Modes de transport",
+   "link_count": 0,
+   "link_to": "Mode Transport",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Ports",
+   "link_count": 0,
+   "link_to": "Port",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "R\u00e8gles de facturation",
+   "link_count": 0,
+   "link_to": "Deal Billing Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-09-26 23:22:47.658757",
+ "modified_by": "Administrator",
+ "module": "Dealerp",
+ "name": "Gestion Activit\u00e9 Logistique",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 0.0,
+ "shortcuts": [
+  {
+   "doc_view": "List",
+   "label": "Dashboard",
+   "link_to": "gestion-logistique-dashboard",
+   "type": "Page"
+  },
+  {
+   "doc_view": "List",
+   "label": "Clients",
+   "link_to": "Customer",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Contacts",
+   "link_to": "Contact",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Devis",
+   "link_to": "Quotation",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Commandes clients",
+   "link_to": "Sales Order",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Dossiers",
+   "link_to": "Dossier",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Prestations",
+   "link_to": "Prestation",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Exp\u00e9ditions",
+   "link_to": "Expedition",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "T\u00e2ches",
+   "link_to": "Task",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Fournisseurs",
+   "link_to": "Supplier",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Commandes fournisseurs",
+   "link_to": "Purchase Order",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Factures fournisseurs",
+   "link_to": "Purchase Invoice",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Factures clients",
+   "link_to": "Sales Invoice",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "R\u00e8glements",
+   "link_to": "Payment Entry",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Types de dossier",
+   "link_to": "Type de dossier",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Types de prestation",
+   "link_to": "Prestation Type",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Mod\u00e8les de t\u00e2ches",
+   "link_to": "Prestation Type Task",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Types d'op\u00e9ration",
+   "link_to": "Type operation",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Types de transit",
+   "link_to": "Type de transit",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Modes de transport",
+   "link_to": "Mode Transport",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Ports",
+   "link_to": "Port",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "R\u00e8gles de facturation",
+   "link_to": "Deal Billing Rule",
+   "type": "DocType"
+  }
+ ],
+ "title": "Gestion Activit\u00e9 Logistique"
+}

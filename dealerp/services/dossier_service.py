@@ -84,6 +84,13 @@ def get_dossier_dashboard(dossier_name):
     dossier = frappe.get_doc("Dossier", dossier_name)
 
     # ------------------------------------------------------------------
+    # HABILITATION REPORTING FINANCIER
+    # ------------------------------------------------------------------
+    from dealerp.api.dealerp_v1_habilitations import has_permission
+
+    can_view_financial = has_permission("REPORTING_FINANCIER")
+
+    # ------------------------------------------------------------------
     # EXPEDITIONS
     # ------------------------------------------------------------------
     expeditions = frappe.get_all(
@@ -95,11 +102,16 @@ def get_dossier_dashboard(dossier_name):
             "name",
             "operation_type",
             "mode_transport",
-            "invoiced_revenue",
-            "total_cost",
-            "actual_margin",
-            "profitability_percent",
-        ],
+        ] + (
+            [
+                "invoiced_revenue",
+                "total_cost",
+                "actual_margin",
+                "profitability_percent",
+            ]
+            if can_view_financial
+            else []
+        ),
         order_by="creation asc",
     )
 
@@ -120,11 +132,16 @@ def get_dossier_dashboard(dossier_name):
             "responsable",
             "date_debut",
             "date_echeance",
-            "total_cost",
-            "invoiced_revenue",
-            "actual_margin",
-            "profitability_percent",
-        ],
+        ] + (
+            [
+                "total_cost",
+                "invoiced_revenue",
+                "actual_margin",
+                "profitability_percent",
+            ]
+            if can_view_financial
+            else []
+        ),
         order_by="creation asc",
     )
 
@@ -259,124 +276,159 @@ def get_dossier_dashboard(dossier_name):
         task_progress = 0
 
     # ------------------------------------------------------------------
-    # FACTURES CLIENTS
-    # ------------------------------------------------------------------
-
-    sales_invoices = frappe.get_all(
-        "Sales Invoice",
-        filters={
-            "custom_dossier": dossier_name,
-            "docstatus": ["!=", 2],
-        },
-        fields=[
-            "name",
-            "posting_date",
-            "due_date",
-            "customer",
-            "grand_total",
-            "outstanding_amount",
-            "status",
-            "docstatus",
-        ],
-        order_by="posting_date asc, creation asc",
-    )
-
-    # ------------------------------------------------------------------
-    # FACTURES FOURNISSEURS
-    # ------------------------------------------------------------------
-
-    purchase_invoices = frappe.get_all(
-        "Purchase Invoice",
-        filters={
-            "custom_dossier": dossier_name,
-            "docstatus": ["!=", 2],
-        },
-        fields=[
-            "name",
-            "posting_date",
-            "due_date",
-            "supplier",
-            "grand_total",
-            "outstanding_amount",
-            "status",
-            "docstatus",
-        ],
-        order_by="posting_date asc, creation asc",
-    )
-
-    # ------------------------------------------------------------------
-    # REGLEMENTS
+    # DONNEES FINANCIERES
     # ------------------------------------------------------------------
     #
-    # Un Payment Entry n'a pas forcément de Dossier directement.
-    # Le rattachement se fait par :
-    #
-    # Payment Entry
-    #       ↓
-    # Payment Entry Reference
-    #       ↓
-    # Sales/Purchase Invoice
-    #       ↓
-    # custom_dossier
+    # Les factures et règlements ne sont récupérés que si l'utilisateur
+    # dispose de l'habilitation REPORTING_FINANCIER.
     #
 
-    payments = frappe.db.sql(
-        """
-        SELECT
-            pe.name,
-            pe.posting_date,
-            pe.payment_type,
-            pe.party_type,
-            pe.party,
-            pe.paid_amount,
-            pe.total_allocated_amount,
-            pe.status,
-            per.reference_doctype,
-            per.reference_name,
-            per.allocated_amount
-        FROM `tabPayment Entry` pe
-        INNER JOIN `tabPayment Entry Reference` per
-            ON per.parent = pe.name
-        INNER JOIN `tabSales Invoice` si
-            ON si.name = per.reference_name
-        WHERE
-            pe.docstatus = 1
-            AND per.reference_doctype = 'Sales Invoice'
-            AND si.docstatus = 1
-            AND si.custom_dossier = %s
+    sales_invoices = []
+    purchase_invoices = []
+    payments = []
+    direct_expenses = []
 
-        UNION ALL
+    if can_view_financial:
 
-        SELECT
-            pe.name,
-            pe.posting_date,
-            pe.payment_type,
-            pe.party_type,
-            pe.party,
-            pe.paid_amount,
-            pe.total_allocated_amount,
-            pe.status,
-            per.reference_doctype,
-            per.reference_name,
-            per.allocated_amount
-        FROM `tabPayment Entry` pe
-        INNER JOIN `tabPayment Entry Reference` per
-            ON per.parent = pe.name
-        INNER JOIN `tabPurchase Invoice` pi
-            ON pi.name = per.reference_name
-        WHERE
-            pe.docstatus = 1
-            AND per.reference_doctype = 'Purchase Invoice'
-            AND pi.docstatus = 1
-            AND pi.custom_dossier = %s
+        # --------------------------------------------------------------
+        # FACTURES CLIENTS
+        # --------------------------------------------------------------
 
-        ORDER BY posting_date ASC, name ASC
-        """,
-        (dossier_name, dossier_name),
-        as_dict=True,
-    )
+        sales_invoices = frappe.get_all(
+            "Sales Invoice",
+            filters={
+                "custom_dossier": dossier_name,
+                "docstatus": ["!=", 2],
+            },
+            fields=[
+                "name",
+                "posting_date",
+                "due_date",
+                "customer",
+                "grand_total",
+                "outstanding_amount",
+                "status",
+                "docstatus",
+            ],
+            order_by="posting_date asc, creation asc",
+        )
+
+        # --------------------------------------------------------------
+        # FACTURES FOURNISSEURS
+        # --------------------------------------------------------------
+
+        purchase_invoices = frappe.get_all(
+            "Purchase Invoice",
+            filters={
+                "custom_dossier": dossier_name,
+                "docstatus": ["!=", 2],
+            },
+            fields=[
+                "name",
+                "posting_date",
+                "due_date",
+                "supplier",
+                "grand_total",
+                "outstanding_amount",
+                "status",
+                "docstatus",
+            ],
+            order_by="posting_date asc, creation asc",
+        )
+
+        # --------------------------------------------------------------
+        # REGLEMENTS
+        # --------------------------------------------------------------
+
+        payments = frappe.db.sql(
+            """
+            SELECT
+                pe.name,
+                pe.posting_date,
+                pe.payment_type,
+                pe.party_type,
+                pe.party,
+                pe.paid_amount,
+                pe.total_allocated_amount,
+                pe.status,
+                per.reference_doctype,
+                per.reference_name,
+                per.allocated_amount
+            FROM `tabPayment Entry` pe
+            INNER JOIN `tabPayment Entry Reference` per
+                ON per.parent = pe.name
+            INNER JOIN `tabSales Invoice` si
+                ON si.name = per.reference_name
+            WHERE
+                pe.docstatus = 1
+                AND per.reference_doctype = 'Sales Invoice'
+                AND si.docstatus = 1
+                AND si.custom_dossier = %s
+
+            UNION ALL
+
+            SELECT
+                pe.name,
+                pe.posting_date,
+                pe.payment_type,
+                pe.party_type,
+                pe.party,
+                pe.paid_amount,
+                pe.total_allocated_amount,
+                pe.status,
+                per.reference_doctype,
+                per.reference_name,
+                per.allocated_amount
+            FROM `tabPayment Entry` pe
+            INNER JOIN `tabPayment Entry Reference` per
+                ON per.parent = pe.name
+            INNER JOIN `tabPurchase Invoice` pi
+                ON pi.name = per.reference_name
+            WHERE
+                pe.docstatus = 1
+                AND per.reference_doctype = 'Purchase Invoice'
+                AND pi.docstatus = 1
+                AND pi.custom_dossier = %s
+
+            ORDER BY posting_date ASC, name ASC
+            """,
+            (dossier_name, dossier_name),
+            as_dict=True,
+        )
 
     # ------------------------------------------------------------------
+
+        # --------------------------------------------------------------
+        # DEPENSES DIRECTES : ECRITURES COMPTABLES VALIDEES
+        # --------------------------------------------------------------
+
+        direct_expenses = frappe.db.sql(
+            """
+            SELECT
+                je.name AS journal_entry,
+                je.posting_date,
+                jea.account,
+                jea.debit,
+                jea.credit,
+                (jea.debit - jea.credit) AS amount,
+                jea.custom_prestation AS prestation,
+                jea.custom_expedition_shipment AS expedition,
+                jea.user_remark
+            FROM `tabJournal Entry Account` jea
+            INNER JOIN `tabJournal Entry` je
+                ON je.name = jea.parent
+            INNER JOIN `tabAccount` acc
+                ON acc.name = jea.account
+            WHERE
+                je.docstatus = 1
+                AND jea.custom_dossier = %s
+                AND acc.root_type = 'Expense'
+            ORDER BY je.posting_date DESC, je.name DESC
+            """,
+            (dossier_name,),
+            as_dict=True,
+        )
+
     # KPI FINANCIERS
     # ------------------------------------------------------------------
     #
@@ -428,6 +480,24 @@ def get_dossier_dashboard(dossier_name):
         dossier.get("purchase_invoice_count") or 0
     )
 
+    # --------------------------------------------------------------
+    # SECURITE REPORTING FINANCIER
+    # --------------------------------------------------------------
+    # Si l'utilisateur n'a pas l'habilitation financière,
+    # aucune donnée financière ne doit être exposée par l'API.
+
+    if not can_view_financial:
+        invoiced_revenue = 0
+        collected_revenue = 0
+        outstanding_revenue = 0
+        total_cost = 0
+        paid_cost = 0
+        outstanding_cost = 0
+        actual_margin = 0
+        profitability_percent = 0
+        sales_invoice_count = 0
+        purchase_invoice_count = 0
+
     return {
         "dossier": {
             "name": dossier.name,
@@ -470,4 +540,5 @@ def get_dossier_dashboard(dossier_name):
         "sales_invoices": sales_invoices,
         "purchase_invoices": purchase_invoices,
         "payments": payments,
+        "direct_expenses": direct_expenses,
     }

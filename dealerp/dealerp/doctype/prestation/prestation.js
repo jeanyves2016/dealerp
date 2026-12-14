@@ -9,8 +9,88 @@ frappe.ui.form.on("Prestation", {
         frm.set_df_property("custom_client", "read_only", 1);
 
         // --------------------------------------------------
+        // HABILITATION REPORTING FINANCIER
+        // --------------------------------------------------
+
+        let can_view_financial = false;
+
+        frappe.call({
+            method: "dealerp.api.dealerp_v1_habilitations.get_my_habilitations",
+            async: false,
+            callback(r) {
+
+                const hab = r.message || {};
+
+                can_view_financial = Boolean(
+                    hab.reporting_financier
+                );
+
+                console.log(
+                    "[DEALERP PRESTATION] Reporting financier autorisé :",
+                    can_view_financial
+                );
+            }
+        });
+
+        // --------------------------------------------------
+        // SECURITE DES CHAMPS FINANCIERS
+        // --------------------------------------------------
+
+        const financial_fields = [
+            "invoiced_revenue",
+            "total_cost",
+            "actual_margin",
+            "profitability_percent"
+        ];
+
+        financial_fields.forEach(fieldname => {
+
+            if (frm.fields_dict[fieldname]) {
+
+                frm.set_df_property(
+                    fieldname,
+                    "hidden",
+                    !can_view_financial
+                );
+            }
+        });
+
+        // --------------------------------------------------
+        // SECURITE DE LA SECTION FINANCIERE
+        // --------------------------------------------------
+
+        if (
+            frm.fields_dict.finance_section &&
+            !can_view_financial
+        ) {
+            frm.set_df_property(
+                "finance_section",
+                "hidden",
+                1
+            );
+        }
+
+        // --------------------------------------------------
+        // SECURITE DU DASHBOARD FINANCIER
+        // --------------------------------------------------
+
+        if (
+            frm.fields_dict.financial_dashboard_html &&
+            !can_view_financial
+        ) {
+
+            frm.fields_dict.financial_dashboard_html.$wrapper
+                .closest(".form-section")
+                .hide();
+        }
+
+        // --------------------------------------------------
         // FINANCE
         // --------------------------------------------------
+
+        if (!can_view_financial) {
+            return;
+        }
 
         frm.add_custom_button(__("Facture Client"), () => {
 

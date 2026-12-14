@@ -24,6 +24,37 @@ frappe.ui.form.on("Dossier", {
 
                 const data = r.message || {};
 
+                // --------------------------------------------------
+                // HABILITATION REPORTING FINANCIER
+                // --------------------------------------------------
+
+                frappe.call({
+                    method: "dealerp.api.dealerp_v1_habilitations.get_my_habilitations",
+                    async: false,
+                    callback(h) {
+
+                        const hab = h.message || {};
+                        data.can_view_financial = Boolean(
+                            hab.reporting_financier
+                        );
+                    }
+                });
+
+                const can_view_financial =
+                    Boolean(data.can_view_financial);
+
+                // --------------------------------------------------
+                // SECURITE AFFICHAGE FINANCIER
+                // --------------------------------------------------
+
+                const financial_style =
+                    can_view_financial ? "" : "display:none;";
+
+                console.log(
+                    "[DEALERP DOSSIER] Reporting financier autorisé :",
+                    can_view_financial
+                );
+
                 console.log(
                     "[DEALERP DOSSIER] Dashboard reçu :",
                     data
@@ -188,9 +219,9 @@ frappe.ui.form.on("Dossier", {
                                         <th>Début</th>
                                         <th>Échéance</th>
                                     <th style="width:180px">Avancement</th>
-                                        <th style="text-align:right">CA</th>
-                                        <th style="text-align:right">Coût</th>
-                                        <th style="text-align:right">Marge</th>
+                                        <th style="text-align:right;${financial_style}">CA</th>
+                                        <th style="text-align:right;${financial_style}">Coût</th>
+                                        <th style="text-align:right;${financial_style}">Marge</th>
                                     </tr>
                                 </thead>
 
@@ -267,15 +298,15 @@ frappe.ui.form.on("Dossier", {
                                 </div>
                             </td>
 
-                                <td style="text-align:right">
+                                <td style="text-align:right;${financial_style}">
                                     ${currency(row.invoiced_revenue)}
                                 </td>
 
-                                <td style="text-align:right">
+                                <td style="text-align:right;${financial_style}">
                                     ${currency(row.total_cost)}
                                 </td>
 
-                                <td style="text-align:right">
+                                <td style="text-align:right;${financial_style}">
                                     ${currency(row.actual_margin)}
                                 </td>
 
@@ -438,16 +469,16 @@ frappe.ui.form.on("Dossier", {
                                         <th>Expédition</th>
                                         <th>Opération</th>
                                         <th>Transport</th>
-                                        <th style="text-align:right">
+                                        <th style="text-align:right;${financial_style}">
                                             CA
                                         </th>
-                                        <th style="text-align:right">
+                                        <th style="text-align:right;${financial_style}">
                                             Coût
                                         </th>
-                                        <th style="text-align:right">
+                                        <th style="text-align:right;${financial_style}">
                                             Marge
                                         </th>
-                                        <th style="text-align:right">
+                                        <th style="text-align:right;${financial_style}">
                                             Rentabilité
                                         </th>
                                     </tr>
@@ -477,19 +508,19 @@ frappe.ui.form.on("Dossier", {
                                     ${row.mode_transport || "-"}
                                 </td>
 
-                                <td style="text-align:right">
+                                <td style="text-align:right;${financial_style}">
                                     ${currency(row.invoiced_revenue)}
                                 </td>
 
-                                <td style="text-align:right">
+                                <td style="text-align:right;${financial_style}">
                                     ${currency(row.total_cost)}
                                 </td>
 
-                                <td style="text-align:right">
+                                <td style="text-align:right;${financial_style}">
                                     ${currency(row.actual_margin)}
                                 </td>
 
-                                <td style="text-align:right">
+                                <td style="text-align:right;${financial_style}">
                                     ${row.profitability_percent || 0} %
                                 </td>
 
@@ -573,7 +604,7 @@ frappe.ui.form.on("Dossier", {
 
                         <!-- KPI FINANCIERS -->
 
-                        <div style="margin-top:30px">
+                        <div style="margin-top:30px;${financial_style}">
 
                             <h4>
                                 Situation financière
@@ -802,7 +833,7 @@ frappe.ui.form.on("Dossier", {
 
                         <!-- FACTURES CLIENTS -->
 
-                        <div style="margin-top:30px">
+                        <div style="margin-top:30px;${financial_style}">
 
                             <h4>
                                 Factures clients
@@ -860,7 +891,7 @@ frappe.ui.form.on("Dossier", {
 
                                                     <td>
                                                         ${
-                                                            Number(invoice.outstanding_amount || 0) > 0
+                                                            Number(invoice.docstatus) === 1 && Number(invoice.outstanding_amount || 0) > 0
                                                                 ? `
                                                                     <button
                                                                         class="btn btn-primary btn-xs btn-pay-invoice"
@@ -893,7 +924,7 @@ frappe.ui.form.on("Dossier", {
 
                         <!-- FACTURES FOURNISSEURS -->
 
-                        <div style="margin-top:30px">
+                        <div style="margin-top:30px;${financial_style}">
 
                             <h4>
                                 Factures fournisseurs
@@ -953,7 +984,7 @@ frappe.ui.form.on("Dossier", {
 
                                                     <td>
                                                         ${
-                                                            Number(invoice.outstanding_amount || 0) > 0
+                                                            Number(invoice.docstatus) === 1 && Number(invoice.outstanding_amount || 0) > 0
                                                                 ? `
                                                                     <button
                                                                         class="btn btn-primary btn-xs btn-pay-invoice"
@@ -986,9 +1017,59 @@ frappe.ui.form.on("Dossier", {
                         </div>
 
 
+                        <!-- DEPENSES DIRECTES -->
+
+                        <div style="margin-top:30px;${financial_style}">
+
+                            <h4>
+                                Dépenses directes
+                            </h4>
+
+                            ${
+                                (data.direct_expenses || []).length
+                                ? `
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-hover table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Écriture</th>
+                                                    <th>Date</th>
+                                                    <th>Compte de charge</th>
+                                                    <th>Prestation</th>
+                                                    <th>Expédition</th>
+                                                    <th>Libellé</th>
+                                                    <th style="text-align:right">Montant</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${(data.direct_expenses || []).map(expense => `
+                                                    <tr>
+                                                        <td>${link("Journal Entry", expense.journal_entry, expense.journal_entry)}</td>
+                                                        <td>${expense.posting_date || "-"}</td>
+                                                        <td>${expense.account || "-"}</td>
+                                                        <td>${expense.prestation ? link("Prestation", expense.prestation, expense.prestation) : "-"}</td>
+                                                        <td>${expense.expedition ? link("Expedition", expense.expedition, expense.expedition) : "-"}</td>
+                                                        <td>${expense.user_remark || "-"}</td>
+                                                        <td style="text-align:right">${currency(expense.amount)}</td>
+                                                    </tr>
+                                                `).join("")}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                `
+                                : `
+                                    <div class="text-muted">
+                                        Aucune dépense directe validée et rattachée à ce dossier.
+                                    </div>
+                                `
+                            }
+
+                        </div>
+
+
                         <!-- REGLEMENTS -->
 
-                        <div style="margin-top:30px">
+                        <div style="margin-top:30px;${financial_style}">
 
                             <h4>
                                 Règlements

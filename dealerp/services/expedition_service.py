@@ -37,7 +37,12 @@ def recalculate_expedition(expedition_name: str):
         AND si.custom_expedition_shipment = %s
     """, expedition_name)[0][0])
 
-    outstanding_total = max(sales_total - collected_total, 0)
+    outstanding_total = flt(frappe.db.sql("""
+        SELECT COALESCE(SUM(outstanding_amount), 0)
+        FROM `tabSales Invoice`
+        WHERE docstatus = 1
+        AND custom_expedition_shipment = %s
+    """, expedition_name)[0][0])
 
     if sales_total:
         collection_percent = round(
@@ -72,6 +77,22 @@ def recalculate_expedition(expedition_name: str):
 
 @frappe.whitelist()
 def get_financial_details(expedition_name):
+
+    # --------------------------------------------------
+    # HABILITATION REPORTING FINANCIER
+    # --------------------------------------------------
+
+    from dealerp.api.dealerp_v1_habilitations import has_permission
+
+    if not has_permission("REPORTING_FINANCIER"):
+        return {
+            "purchase_invoices": [],
+            "sales_invoices": [],
+            "payments": [],
+            "collected_revenue": 0,
+            "outstanding_revenue": 0,
+            "collection_percent": 0,
+        }
 
     # --------------------------------------------------
     # FACTURES FOURNISSEURS
