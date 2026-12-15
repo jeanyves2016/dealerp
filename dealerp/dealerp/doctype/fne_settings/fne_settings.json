@@ -1,0 +1,149 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-10 05:24:27.261567",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "active_environment",
+  "test_section",
+  "test_url",
+  "test_api_key",
+  "test_enabled",
+  "production_section",
+  "production_url",
+  "production_api_key",
+  "production_enabled",
+  "company_section",
+  "test_ncc",
+  "test_establishment",
+  "test_point_of_sale",
+  "production_ncc",
+  "production_establishment",
+  "production_point_of_sale"
+ ],
+ "fields": [
+  {
+   "default": "TEST",
+   "fieldname": "active_environment",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Environnement actif",
+   "options": "TEST\nPRODUCTION",
+   "reqd": 1
+  },
+  {
+   "fieldname": "test_section",
+   "fieldtype": "Section Break",
+   "label": "Configuration TEST"
+  },
+  {
+   "fieldname": "test_url",
+   "fieldtype": "Data",
+   "label": "URL API TEST"
+  },
+  {
+   "fieldname": "test_api_key",
+   "fieldtype": "Password",
+   "label": "Cl\u00e9 API TEST"
+  },
+  {
+   "default": "1",
+   "fieldname": "test_enabled",
+   "fieldtype": "Check",
+   "label": "Autoriser les envois TEST"
+  },
+  {
+   "fieldname": "production_section",
+   "fieldtype": "Section Break",
+   "label": "Configuration PRODUCTION"
+  },
+  {
+   "fieldname": "production_url",
+   "fieldtype": "Data",
+   "label": "URL API PRODUCTION"
+  },
+  {
+   "fieldname": "production_api_key",
+   "fieldtype": "Password",
+   "label": "Cl\u00e9 API PRODUCTION"
+  },
+  {
+   "default": "0",
+   "fieldname": "production_enabled",
+   "fieldtype": "Check",
+   "label": "Autoriser les envois PRODUCTION"
+  },
+  {
+   "fieldname": "company_section",
+   "fieldtype": "Section Break",
+   "label": "Identifiants de l'entreprise"
+  },
+  {
+   "fieldname": "test_ncc",
+   "fieldtype": "Data",
+   "label": "NCC entreprise TEST"
+  },
+  {
+   "fieldname": "test_establishment",
+   "fieldtype": "Data",
+   "label": "\u00c9tablissement TEST"
+  },
+  {
+   "fieldname": "test_point_of_sale",
+   "fieldtype": "Data",
+   "label": "Point de vente TEST"
+  },
+  {
+   "fieldname": "production_ncc",
+   "fieldtype": "Data",
+   "label": "NCC entreprise PRODUCTION"
+  },
+  {
+   "fieldname": "production_establishment",
+   "fieldtype": "Data",
+   "label": "\u00c9tablissement PRODUCTION"
+  },
+  {
+   "fieldname": "production_point_of_sale",
+   "fieldtype": "Data",
+   "label": "Point de vente PRODUCTION"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-10 05:24:27.261567",
+ "modified_by": "Administrator",
+ "module": "Dealerp",
+ "name": "FNE Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
